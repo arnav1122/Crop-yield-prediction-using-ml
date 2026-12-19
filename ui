@@ -1,0 +1,78 @@
+
+import streamlit as st
+import pandas as pd
+import joblib
+
+st.set_page_config(
+    page_title="Crop Yield Prediction",
+    page_icon="🌾",
+    layout="centered"
+)
+
+# Load models
+rf_model = joblib.load("random_forest.pkl")
+xgb_model = joblib.load("xgboost.pkl")
+lr_model = joblib.load("linear_regression.pkl")
+scaler = joblib.load("scaler.pkl")
+
+# Title
+st.title("🌾 Crop Yield Prediction System")
+st.write("Predict crop yield using Machine Learning.")
+
+st.divider()
+
+# Input sliders
+st.header("Enter Agricultural Details")
+
+rainfall = st.slider("Rainfall (mm)", 0.0, 500.0, 100.0)
+fertilizer = st.slider("Fertilizer", 0.0, 500.0, 100.0)
+temperature = st.slider("Temperature", 0.0, 50.0, 25.0)
+nitrogen = st.slider("Nitrogen (N)", 0.0, 200.0, 50.0)
+phosphorus = st.slider("Phosphorus (P)", 0.0, 200.0, 50.0)
+potassium = st.slider("Potassium (K)", 0.0, 200.0, 50.0)
+
+st.divider()
+
+# Model selection
+st.header("Select Prediction Model")
+
+model_name = st.selectbox(
+    "Choose Machine Learning Model",
+    ["Random Forest", "XGBoost", "Linear Regression"]
+)
+
+# Prediction
+if st.button("Predict Crop Yield", type="primary"):
+
+    input_data = pd.DataFrame([[
+        rainfall,
+        fertilizer,
+        temperature,
+        nitrogen,
+        phosphorus,
+        potassium
+    ]], columns=[
+        "Rain Fall (mm)",
+        "Fertilizer",
+        "Temperatue",
+        "Nitrogen (N)",
+        "Phosphorus (P)",
+        "Potassium (K)"
+    ])
+
+    if model_name == "Random Forest":
+        prediction = rf_model.predict(input_data)[0]
+
+    elif model_name == "XGBoost":
+        prediction = xgb_model.predict(input_data)[0]
+
+    else:
+        scaled_input = scaler.transform(input_data)
+        prediction = lr_model.predict(scaled_input)[0]
+
+    st.success("Prediction Completed!")
+
+    st.metric(
+        "Predicted Crop Yield",
+        f"{prediction:.2f} Q/acre"
+    )
